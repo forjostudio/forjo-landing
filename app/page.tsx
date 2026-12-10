@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Landing } from '@/components/Landing'
 import { getContent } from '@/lib/content/get'
+import { offerCatalogJsonLd } from '@/lib/content/jsonld'
 
 // La landing lee el contenido editable de la DB en cada request.
 export const dynamic = 'force-dynamic'
@@ -36,5 +37,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  return <Landing c={await getContent()} />
+  const c = await getContent()
+  const ofertas = offerCatalogJsonLd(c)
+  return (
+    <>
+      <Landing c={c} />
+      {ofertas && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ofertas) }} />
+      )}
+    </>
+  )
 }
